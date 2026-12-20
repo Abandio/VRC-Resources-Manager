@@ -1,0 +1,4 @@
+interface:
+  display_name: "VRC Resources Manager"
+  short_description: "Group and import VRChat assets, versions and avatar variants"
+  default_prompt: "Use $vrc-resource-import to organize unindexed resources, check compatibility and previews, import verified items and report the result in my language."

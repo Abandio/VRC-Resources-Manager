@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="token" content="__TOKEN__" />
+    <title>VRC-Resources-Manager</title>
+    <link rel="icon" href="/symbol.svg" />
+    <link rel="stylesheet" href="/ui.css" />
+    <script defer src="/i18n.js"></script>
+    <script defer src="/ui.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">跳至资源列表</a>
+    <aside id="side">
+      <a class="brand" href="/"
+        ><img src="/symbol.svg" width="36" height="36" alt="" /><span
+          >VRC 资源管理器</span
+        ></a
+      >
+      <nav aria-label="资源分区" id="nav"></nav>
+      <section class="models">
+        <h2>常用模型</h2>
+        <div id="pins"></div>
+      </section>
+      <button id="root" title="打开资源根目录">
+        <span class="rootIcon" data-icon="drive"></span
+        ><span><strong>…</strong><small id="size"></small></span
+        ><i data-icon="arrow"></i>
+      </button>
+    </aside>
+    <div id="app">
+      <header class="topbar">
+        <button
+          id="menu"
+          class="icon"
+          data-icon="menu"
+          aria-label="打开导航"
+        ></button>
+        <search>
+          <label class="search"
+            ><i data-icon="search"></i
+            ><input
+              type="search"
+              id="q"
+              aria-label="搜索资源"
+              placeholder="搜索资源、编号、模型或文件名"
+              autocomplete="off"
+              spellcheck="false"
+            /><kbd>Ctrl K</kbd></label
+          >
+        </search>
+        <div class="tools">
+          <label class="language">
+            <i data-icon="globe"></i>
+            <select id="language" aria-label="语言">
+              <option lang="zh-CN" value="zh-CN">简体中文</option>
+              <option lang="en" value="en">English</option>
+              <option lang="ja" value="ja">日本語</option>
+              <option lang="ko" value="ko">한국어</option>
+            </select>
+          </label>
+          <button
+            id="refresh"
+            class="icon"
+            title="重新扫描文件"
+            aria-label="刷新资源库"
+            data-icon="refresh"
+          ></button
+          ><button class="primary" id="add" aria-label="录入资源">
+            <i data-icon="plus"></i><span>录入资源</span>
+          </button>
+        </div>
+      </header>
+      <main id="content" tabindex="-1">
+        <div class="heading">
+          <h1 id="title">全部资源</h1>
+          <span id="total" role="status"></span>
+          <div class="right">
+            <label class="sort"
+              ><i data-icon="sort"></i
+              ><select id="sort" aria-label="资源排序">
+                <option value="id">编号升序</option>
+                <option value="desc">编号降序</option>
+                <option value="latest">最近修改</option>
+                <option value="name">名称顺序</option>
+                <option value="size">体积优先</option>
+              </select></label
+            >
+            <div class="switch" role="group" aria-label="视图">
+              <button
+                id="grid"
+                data-icon="grid"
+                aria-label="网格视图"
+                title="网格视图"
+              ></button
+              ><button
+                id="list"
+                data-icon="list"
+                aria-label="列表视图"
+                title="列表视图"
+              ></button>
+            </div>
+          </div>
+        </div>
+        <div class="filters">
+          <label
+            ><i data-icon="layers"></i
+            ><select id="cat" aria-label="分类"></select></label
+          ><label
+            ><i data-icon="person"></i
+            ><select id="model" aria-label="适配模型"></select></label
+          ><label
+            ><i data-icon="file"></i
+            ><select id="fmt" aria-label="文件格式"></select></label
+          ><label
+            ><i data-icon="tag"></i
+            ><select id="src" aria-label="资源来源"></select></label
+          ><button id="clear" hidden>重置筛选</button>
+        </div>
+        <div id="warn" hidden></div>
+        <section id="items" aria-label="资源列表"></section>
+        <div id="empty" hidden>
+          <i data-icon="box"></i>
+          <h2>没有找到资源</h2>
+          <p>试试其他名称，或减少筛选条件。</p>
+          <button id="reset" class="outline">查看全部资源</button>
+        </div>
+        <footer>
+          <button id="more" class="outline" hidden>加载更多</button
+          ><small id="page"></small>
+        </footer>
+      </main>
+    </div>
+    <dialog id="drawer" aria-label="分区与常用模型" closedby="any">
+      <form method="dialog">
+        <button class="icon" data-icon="x" aria-label="关闭导航"></button>
+      </form>
+    </dialog>
+    <dialog id="detail" aria-labelledby="detailName" closedby="any">
+      <div id="info"></div>
+    </dialog>
+    <dialog id="editor" aria-labelledby="editorTitle">
+      <form id="entry">
+        <div class="line">
+          <h2 id="editorTitle">录入资源</h2>
+          <button
+            type="button"
+            class="icon"
+            data-icon="x"
+            data-close
+            aria-label="关闭"
+          ></button>
+        </div>
+        <label
+          >资源名称<input
+            autofocus
+            required
+            maxlength="75"
+            name="name"
+            placeholder="例如 星光外套"
+            autocomplete="off"
+        /></label>
+        <div class="pair">
+          <label
+            >分区<select name="zone" id="zone">
+              <option value="Avatar">Avatar</option>
+              <option value="World">World</option>
+              <option value="Originals">自制</option>
+            </select></label
+          ><label>分类<select name="cat" id="kind"></select></label>
+        </div>
+        <label
+          >适配模型<input
+            name="models"
+            maxlength="1200"
+            placeholder="用逗号分隔，如 Chiffon, Lime"
+        /></label>
+        <label
+          >备注<textarea
+            rows="3"
+            maxlength="1000"
+            name="notes"
+            placeholder="导入顺序、来源、版本等"
+          ></textarea>
+        </label>
+        <p id="hint"></p>
+        <p id="fault" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="outline" data-close>取消</button
+          ><button type="submit" id="save" class="primary">
+            创建并打开文件夹
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>
